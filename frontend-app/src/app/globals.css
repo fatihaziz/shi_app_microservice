@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  /* Monday.com Inspired Colors */
+  --color-monday-primary: #4F46E5;
+  /* Indigo 600 */
+  --color-monday-dark: #0F172A;
+  /* Slate 900 */
+  --color-monday-hover: #F9FAFB;
+  /* Gray 50 */
+
+  /* Status Colors */
+  --color-status-draft: #9CA3AF;
+  /* Gray 400 */
+  --color-status-pending-schedule: #A78BFA;
+  /* Purple 400 */
+  --color-status-scheduled: #60A5FA;
+  /* Blue 400 */
+  --color-status-in-progress: #FACC15;
+  /* Yellow 400 */
+  --color-status-completed: #22C55E;
+  /* Green 500 */
+  --color-status-cancelled: #EF4444;
+  /* Red 500 */
+  --color-status-pending-approval: #F87171;
+  /* Red 400 */
+}
+
+/* Ensure all text supports inherit color for dark mode fixes and consistency */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+span,
+label,
+a,
+td,
+th,
+li {
+  color: inherit;
+}
+
+/* 
+  Force Light Mode to prevent "invisible white text" issue 
+  when user system is in dark mode but app has white backgrounds.
+*/
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #ffffff;
+    --foreground: #171717;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
