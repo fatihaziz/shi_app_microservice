@@ -71,6 +71,11 @@ backend-api/*/.env
 gateway/logs/
 *.log
 
+# Dolt database
+db/dolt/
+db/*.db
+db/.dolt/
+
 # Compiled files
 *.js.map
 *.d.ts
@@ -78,3 +83,5 @@ gateway/logs/
 # Lock files for each service (keep only root package-lock if needed)
 backend-api/*/package-lock.json
 frontend-app/package-lock.json
+
+db/

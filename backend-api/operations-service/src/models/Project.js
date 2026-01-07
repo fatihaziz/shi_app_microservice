@@ -9,11 +9,7 @@ const Project = sequelize.define('Project', {
     customer_id: {
         type: DataTypes.STRING(10),
         allowNull: false,
-        references: {
-            model: 'customers',
-            key: 'id'
-        },
-        onDelete: 'CASCADE'
+        comment: 'References customers table in resource-service (no FK - separate DB)'
     },
     title: {
         type: DataTypes.STRING(255),

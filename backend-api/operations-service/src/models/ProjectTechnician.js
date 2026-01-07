@@ -20,11 +20,7 @@ const ProjectTechnician = sequelize.define('ProjectTechnician', {
     technician_id: {
         type: DataTypes.STRING(10),
         allowNull: false,
-        references: {
-            model: 'technicians',
-            key: 'id'
-        },
-        onDelete: 'CASCADE'
+        comment: 'References technicians table in resource-service (no FK - separate DB)'
     }
 }, {
     tableName: 'project_technicians',
