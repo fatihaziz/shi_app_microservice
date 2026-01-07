@@ -78,8 +78,8 @@ async function startServer() {
         await sequelize.authenticate();
         console.log('✓ Database connection established successfully');
 
-        // Sync models
-        await sequelize.sync({ alter: true });
+        // Sync models (create tables if not exist)
+        await sequelize.sync();
         console.log('✓ Database models synchronized');
 
         // Create HTTP server
