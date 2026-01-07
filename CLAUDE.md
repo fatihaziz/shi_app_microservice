@@ -26,10 +26,16 @@ CREATE DATABASE shi_resource;
 CREATE DATABASE shi_operations;
 ```
 
-### Seed Default Users (Identity Service)
+### Seed Default Data
 ```bash
+# Identity Service - creates default users
 cd backend-api/identity-service && npm run seed
-# Creates: admin/admin123 (ADMIN), manager/manager123 (MANAGER)
+# Creates: admin@shi-app.com / admin123 (admin)
+#          manager@shi-app.com / manager123 (project_manager)
+
+# Resource Service - creates sample customers and technicians
+cd backend-api/resource-service && npm run seed
+# Creates: 3 customers (PL0001-PL0003), 4 technicians (TK0001-TK0004)
 ```
 
 ### Frontend Commands
@@ -72,16 +78,16 @@ Each service has its own MariaDB database (`shi_identity`, `shi_resource`, `shi_
 
 ### Key Business Logic
 
-**Roles:** ADMIN, MANAGER
+**Roles:** `admin`, `project_manager` (lowercase in code)
 
 **Project Status Flow:** DRAFT → PENDING_SCHEDULE → IN_PROGRESS → COMPLETED
 
 **Deletion Workflow (Customers/Projects):**
-1. MANAGER requests deletion → Status: `PENDING_APPROVAL`
-2. ADMIN approves → Soft delete (`deleted_at` timestamp)
-3. ADMIN rejects → Status returns to `NONE`
+1. `project_manager` requests deletion → Status: `PENDING_APPROVAL`
+2. `admin` approves → Soft delete (`deleted_at` timestamp)
+3. `admin` rejects → Status returns to `NONE`
 
-**Technicians:** ADMIN can delete directly (no approval workflow)
+**Technicians:** `admin` can delete directly (no approval workflow)
 
 **Data Snapshots:** Operations Service stores customer/technician data as JSON snapshots in projects to preserve historical data.
 
@@ -116,10 +122,10 @@ frontend-app/src/
 ```javascript
 // Identity Service - local JWT verification
 const { authenticate, authorize } = require('../middleware/auth');
-router.get('/protected', authenticate, authorize('ADMIN'), handler);
+router.get('/protected', authenticate, authorize('admin'), handler);
 
 // Resource/Operations Services - remote validation via Identity Service
-router.get('/protected', authenticate, authorize('ADMIN', 'MANAGER'), handler);
+router.get('/protected', authenticate, authorize('admin', 'project_manager'), handler);
 ```
 
 ### Frontend API Pattern

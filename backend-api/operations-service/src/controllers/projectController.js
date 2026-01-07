@@ -1,4 +1,4 @@
-const { Project, Schedule, ProjectTechnician } = require('../models');
+const { Project, Schedule, ProjectTechnician, sequelize } = require('../models');
 const { Op } = require('sequelize');
 const axios = require('axios');
 require('dotenv').config();
@@ -360,30 +360,43 @@ const updateSchedule = async (req, res) => {
             });
         }
 
-        // Update technicians if provided
+        // Update technicians if provided (wrapped in transaction for atomicity)
         if (technician_ids && Array.isArray(technician_ids)) {
-            // Remove existing technicians
-            await ProjectTechnician.destroy({ where: { project_id: id } });
+            const transaction = await sequelize.transaction();
+            try {
+                // Remove existing technicians
+                await ProjectTechnician.destroy({ where: { project_id: id }, transaction });
 
-            // Add new technicians (verify they exist first)
-            for (const techId of technician_ids) {
-                try {
-                    await axios.get(
-                        `${process.env.RESOURCE_SERVICE_URL}/api/technicians/${techId}`,
-                        {
-                            headers: {
-                                Authorization: req.headers.authorization
+                // Verify all technicians exist first
+                const validTechIds = [];
+                for (const techId of technician_ids) {
+                    try {
+                        await axios.get(
+                            `${process.env.RESOURCE_SERVICE_URL}/api/technicians/${techId}`,
+                            {
+                                headers: {
+                                    Authorization: req.headers.authorization
+                                }
                             }
-                        }
-                    );
+                        );
+                        validTechIds.push(techId);
+                    } catch (error) {
+                        console.warn(`Technician ${techId} not found, skipping`);
+                    }
+                }
 
+                // Add verified technicians
+                for (const techId of validTechIds) {
                     await ProjectTechnician.create({
                         project_id: id,
                         technician_id: techId
-                    });
-                } catch (error) {
-                    console.warn(`Technician ${techId} not found, skipping`);
+                    }, { transaction });
                 }
+
+                await transaction.commit();
+            } catch (error) {
+                await transaction.rollback();
+                throw error;
             }
         }
 
